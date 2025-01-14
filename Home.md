@@ -9,6 +9,20 @@ The purpose of creating this solution is to potentially be able to help recommen
 
 ## SQL database script: 
 
+-- Database: app-mediatracker
+
+-- DROP DATABASE IF EXISTS "app-mediatracker";
+
+CREATE DATABASE "app-mediatracker"
+    WITH
+    OWNER = postgres
+    ENCODING = 'UTF8'
+    LC_COLLATE = 'en_US.UTF-8'
+    LC_CTYPE = 'en_US.UTF-8'
+    LOCALE_PROVIDER = 'libc'
+    TABLESPACE = pg_default
+    CONNECTION LIMIT = -1
+    IS_TEMPLATE = False;
 
 ## SQL table script: 
 -- Table: public.media_items
