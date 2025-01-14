@@ -1,0 +1,33 @@
+Welcome to the mediatracker wiki!
+
+
+This Wiki contains the initial ideas and scripts in order for the solution to run.
+
+The purpose of creating this solution is to potentially be able to help recommend and come up with movie suggestions. But for now it can only showcase the media which has the user inputs!
+
+
+## SQL database script: 
+
+
+## SQL table script: 
+-- Table: public.media_items
+
+-- DROP TABLE IF EXISTS public.media_items;
+
+CREATE TABLE IF NOT EXISTS public.media_items
+(
+    id integer NOT NULL,
+    title character varying(100) COLLATE pg_catalog."default",
+    type character varying(100) COLLATE pg_catalog."default",
+    releaseyear integer NOT NULL,
+    rating double precision,
+    comments character varying(100) COLLATE pg_catalog."default",
+    streamingservice character varying(100) COLLATE pg_catalog."default",
+    created_date date DEFAULT CURRENT_DATE,
+    CONSTRAINT media_items_pkey PRIMARY KEY (id)
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public.media_items
+    OWNER to postgres;
