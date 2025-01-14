@@ -31,7 +31,7 @@ CREATE DATABASE "app-mediatracker"
 
 CREATE TABLE IF NOT EXISTS public.media_items
 (
-    id integer NOT NULL,
+    id integer NOT NULL DEFAULT nextval('media_id_seq'::regclass),
     title character varying(100) COLLATE pg_catalog."default",
     type character varying(100) COLLATE pg_catalog."default",
     releaseyear integer NOT NULL,
@@ -39,10 +39,30 @@ CREATE TABLE IF NOT EXISTS public.media_items
     comments character varying(100) COLLATE pg_catalog."default",
     streamingservice character varying(100) COLLATE pg_catalog."default",
     created_date date DEFAULT CURRENT_DATE,
+    userid integer NOT NULL,
     CONSTRAINT media_items_pkey PRIMARY KEY (id)
 )
 
 TABLESPACE pg_default;
 
 ALTER TABLE IF EXISTS public.media_items
+    OWNER to postgres;
+
+-- Table: public.users
+
+-- DROP TABLE IF EXISTS public.users;
+
+CREATE TABLE IF NOT EXISTS public.users
+(
+    id integer NOT NULL DEFAULT nextval('user_id_seq'::regclass),
+    firstname character varying(100) COLLATE pg_catalog."default",
+    lastname character varying(100) COLLATE pg_catalog."default",
+    email character varying(100) COLLATE pg_catalog."default",
+    created_date date DEFAULT CURRENT_DATE,
+    CONSTRAINT users_pkey PRIMARY KEY (id)
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public.users
     OWNER to postgres;
