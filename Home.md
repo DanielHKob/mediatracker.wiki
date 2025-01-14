@@ -32,7 +32,7 @@ CREATE DATABASE "app-mediatracker"
 CREATE TABLE IF NOT EXISTS public.media_items
 (
     id integer NOT NULL,
-    title character varying(100) COLLATE pg_catalog."default",
+    title character varying(100) COLLATE pg_catalog."default",/n
     type character varying(100) COLLATE pg_catalog."default",
     releaseyear integer NOT NULL,
     rating double precision,
