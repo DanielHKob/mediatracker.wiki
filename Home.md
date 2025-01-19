@@ -50,19 +50,29 @@ ALTER TABLE IF EXISTS public.media_items
 
 -- Table: public.users
 
--- DROP TABLE IF EXISTS public.users;
+-- Drop the table if it exists
+DROP TABLE IF EXISTS public.users;
 
+-- Drop the sequence if it exists
+DROP SEQUENCE IF EXISTS public.user_id_seq;
+
+-- Create the sequence
+CREATE SEQUENCE public.user_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+-- Create the table
 CREATE TABLE IF NOT EXISTS public.users
 (
-    id integer NOT NULL DEFAULT nextval('user_id_seq'::regclass),
+    id integer NOT NULL DEFAULT nextval('public.user_id_seq'::regclass),
     firstname character varying(100) COLLATE pg_catalog."default",
     lastname character varying(100) COLLATE pg_catalog."default",
     email character varying(100) COLLATE pg_catalog."default",
-    created_date date DEFAULT CURRENT_DATE,
+    created_date timestamp with time zone NOT NULL,
+    password character varying(100) COLLATE pg_catalog."default",
+    dateofbirth date,
     CONSTRAINT users_pkey PRIMARY KEY (id)
-)
-
-TABLESPACE pg_default;
-
-ALTER TABLE IF EXISTS public.users
-    OWNER to postgres;
+);
