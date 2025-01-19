@@ -71,8 +71,9 @@ CREATE TABLE IF NOT EXISTS public.users
     firstname character varying(100) COLLATE pg_catalog."default",
     lastname character varying(100) COLLATE pg_catalog."default",
     email character varying(100) COLLATE pg_catalog."default",
-    created_date timestamp with time zone NOT NULL,
+	created_date timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
     password character varying(100) COLLATE pg_catalog."default",
     dateofbirth date,
     CONSTRAINT users_pkey PRIMARY KEY (id)
 );
+
