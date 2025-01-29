@@ -9,54 +9,53 @@ The purpose of creating this solution is to potentially be able to help recommen
 
 ## SQL database script: 
 
--- Database: app-mediatracker
+-- Drop the media_items table if it exists
+DROP TABLE IF EXISTS public.media_items;
 
--- DROP DATABASE IF EXISTS "app-mediatracker";
+-- Drop the media_category table if it exists
+DROP TABLE IF EXISTS public.media_category;
 
-CREATE DATABASE "app-mediatracker"
-    WITH
-    OWNER = postgres
-    ENCODING = 'UTF8'
-    LC_COLLATE = 'en_US.UTF-8'
-    LC_CTYPE = 'en_US.UTF-8'
-    LOCALE_PROVIDER = 'libc'
-    TABLESPACE = pg_default
-    CONNECTION LIMIT = -1
-    IS_TEMPLATE = False;
+-- Drop the media_type table if it exists
+DROP TABLE IF EXISTS public.media_type;
 
-## SQL table script: 
--- Table: public.media_items
+-- Create the media_type table
+CREATE TABLE IF NOT EXISTS public.media_type (
+    mediatype_id SERIAL PRIMARY KEY,                  -- Unique identifier for each media type
+    mediatype_name VARCHAR(100) NOT NULL,            -- Name of the media type (e.g., Movie, Series)
+    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP -- When the media type was created
+);
 
--- DROP TABLE IF EXISTS public.media_items;
+-- Create the media_category table
+CREATE TABLE IF NOT EXISTS public.media_category (
+    category_id SERIAL PRIMARY KEY,                  -- Unique identifier for each category
+    category_name VARCHAR(100) NOT NULL,            -- Name of the category (e.g., Crime, Comedy)
+    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP -- When the category was created
+);
 
-CREATE TABLE IF NOT EXISTS public.media_items
-(
-    id integer NOT NULL DEFAULT nextval('media_id_seq'::regclass),
-    title character varying(100) COLLATE pg_catalog."default",
-    type character varying(100) COLLATE pg_catalog."default",
-    releaseyear integer NOT NULL,
-    rating double precision,
-    comments character varying(100) COLLATE pg_catalog."default",
-    streamingservice character varying(100) COLLATE pg_catalog."default",
-    created_date date DEFAULT CURRENT_DATE,
-    userid integer NOT NULL,
-    CONSTRAINT media_items_pkey PRIMARY KEY (id)
-)
+-- Create the media_items table
+CREATE TABLE IF NOT EXISTS public.media_items (
+    id SERIAL PRIMARY KEY,                             -- Unique identifier for each media item
+    title VARCHAR(100) NOT NULL,                      -- Title of the media item
+    releaseyear INTEGER NOT NULL,                     -- Release year of the media item
+    rating DOUBLE PRECISION,                          -- Rating of the media item
+    comments VARCHAR(100),                            -- Comments about the media item
+    streamingservice VARCHAR(100),                    -- Streaming service where the media is available
+    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP, -- When the media item was created
+    userid INTEGER NOT NULL,                          -- Foreign key to users table
+    category_id INTEGER,                              -- Foreign key to media_category table
+    mediatype_id INTEGER,                             -- Foreign key to media_type table
+    CONSTRAINT fk_user FOREIGN KEY (userid)
+        REFERENCES public.users (id) ON DELETE CASCADE, -- Ensure user deletion cascades
+    CONSTRAINT fk_category FOREIGN KEY (category_id)
+        REFERENCES public.media_category (category_id) ON DELETE SET NULL, -- Nullify category if deleted
+    CONSTRAINT fk_mediatype FOREIGN KEY (mediatype_id)
+        REFERENCES public.media_type (mediatype_id) ON DELETE SET NULL     -- Nullify mediatype if deleted
+);
 
-TABLESPACE pg_default;
-
-ALTER TABLE IF EXISTS public.media_items
-    OWNER to postgres;
-
--- Table: public.users
-
--- Drop the table if it exists
+-- Create the users table
 DROP TABLE IF EXISTS public.users;
-
--- Drop the sequence if it exists
 DROP SEQUENCE IF EXISTS public.user_id_seq;
 
--- Create the sequence
 CREATE SEQUENCE public.user_id_seq
     START WITH 1
     INCREMENT BY 1
@@ -64,16 +63,22 @@ CREATE SEQUENCE public.user_id_seq
     NO MAXVALUE
     CACHE 1;
 
--- Create the table
-CREATE TABLE IF NOT EXISTS public.users
-(
-    id integer NOT NULL DEFAULT nextval('public.user_id_seq'::regclass),
-    firstname character varying(100) COLLATE pg_catalog."default",
-    lastname character varying(100) COLLATE pg_catalog."default",
-    email character varying(100) COLLATE pg_catalog."default",
-	created_date timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    password character varying(100) COLLATE pg_catalog."default",
-    dateofbirth date,
+CREATE TABLE IF NOT EXISTS public.users (
+    id INTEGER NOT NULL DEFAULT nextval('public.user_id_seq'::regclass),
+    firstname VARCHAR(100) NOT NULL,
+    lastname VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL,
+    created_date TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    password VARCHAR(100) NOT NULL,
+    dateofbirth DATE,
     CONSTRAINT users_pkey PRIMARY KEY (id)
 );
+
+-- Insert predefined categories into media_category
+INSERT INTO public.media_category (category_name)
+VALUES ('Crime'), ('Comedy'), ('Drama'), ('Action'), ('Romance');
+
+-- Insert predefined media types into media_type
+INSERT INTO public.media_type (mediatype_name)
+VALUES ('Movie'), ('Series'), ('Documentary'), ('Short Film');
 
